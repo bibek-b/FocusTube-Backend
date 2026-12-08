@@ -1,13 +1,8 @@
 
 import { Schema, model, models } from "mongoose";
+import { ITopic } from "../types/types";
 
-export interface ITopic {
-  id: string;
-  name: string;
-  category: string;
-  enabled: boolean;
-  keywords?: string[];
-}
+
 
 const topicSchema = new Schema<ITopic>(
   {

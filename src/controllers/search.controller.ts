@@ -1,4 +1,3 @@
-
 import { RequestHandler } from "express";
 
 import { TopicModel } from "../models/Topic";
@@ -7,78 +6,12 @@ import { UsageModel } from "../models/Usage";
 import { DAILY_SEARCH_LIMIT } from "../config/constants";
 import { getKathmanduDate } from "../utils/kathmanduDate";
 import { ApiError } from "../utils/apiError";
-
-import { findBestVideo, isTopicQueryAllowed } from "../services/youtube.service";
-
-// Check whether a MongoDB error is a duplicate-key error.
-function isDuplicateKeyError(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    error.code === 11000
-  );
-}
-
-// Atomically consume one successful search.
-async function incrementUsage(
-  topicId: string,
-  date: string
-): Promise<number> {
-  // Ensure a document exists before performing the atomic increment.
-  try {
-    await UsageModel.updateOne(
-      { topicId, date },
-      {
-        $setOnInsert: {
-          topicId,
-          date,
-          used: 0,
-        },
-      },
-      { upsert: true }
-    );
-  } catch (error) {
-    // Another concurrent request may have inserted the same document.
-    if (!isDuplicateKeyError(error)) {
-      throw error;
-    }
-  }
-
-  // Only increment if the limit has not been reached.
-  const usage = await UsageModel.findOneAndUpdate(
-    {
-      topicId,
-      date,
-      used: { $lt: DAILY_SEARCH_LIMIT },
-    },
-    {
-      $inc: { used: 1 },
-    },
-    {
-      new: true,
-    }
-  )
-    .select("used -_id")
-    .lean();
-
-  if (!usage) {
-    throw new ApiError(
-      429,
-      "DAILY_LIMIT_REACHED",
-      "You have reached the daily search limit for this topic"
-    );
-  }
-
-  return usage.used;
-}
+import isTopicQueryAllowed from "../utils/youtube-service/isTopicQueryAllowed";
+import { findBestVideo } from "../services/youtube.service";
+import { incrementUsage } from "../utils/search-controller/incrementUsage";
 
 // POST /api/search
-export const searchVideo: RequestHandler = async (
-  req,
-  res,
-  next
-) => {
+export const searchVideo: RequestHandler = async (req, res, next) => {
   try {
     const { topicId, query } = req.body ?? {};
 
@@ -93,7 +26,7 @@ export const searchVideo: RequestHandler = async (
       throw new ApiError(
         400,
         "INVALID_SEARCH",
-        "A valid topicId and query are required. Query must not exceed 100 characters."
+        "A valid topicId and query are required. Query must not exceed 100 characters.",
       );
     }
 
@@ -106,23 +39,18 @@ export const searchVideo: RequestHandler = async (
     }).lean();
 
     if (!topic || !topic.enabled) {
-      throw new ApiError(
-        403,
-        "TOPIC_NOT_ALLOWED",
-        "This topic is not enabled"
-      );
+      throw new ApiError(403, "TOPIC_NOT_ALLOWED", "This topic is not enabled");
     }
 
     // 3. Check whether the query matches the selected topic.
     // The YouTube service contains the keyword matching rules.
     // This check runs before making external API requests.
 
-
     if (!isTopicQueryAllowed(topic, validQuery)) {
       throw new ApiError(
         403,
         "TOPIC_NOT_ALLOWED",
-        "This query is outside the selected topic"
+        "This query is outside the selected topic",
       );
     }
 
@@ -140,7 +68,7 @@ export const searchVideo: RequestHandler = async (
       throw new ApiError(
         429,
         "DAILY_LIMIT_REACHED",
-        "You have reached the daily search limit for this topic"
+        "You have reached the daily search limit for this topic",
       );
     }
 
@@ -151,7 +79,7 @@ export const searchVideo: RequestHandler = async (
       throw new ApiError(
         404,
         "NO_ELIGIBLE_VIDEO",
-        "No eligible video was found for this search"
+        "No eligible video was found for this search",
       );
     }
 

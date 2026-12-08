@@ -1,58 +1,7 @@
-
 import mongoose from "mongoose";
 import { connectDatabase } from "../config/database";
 import { TopicModel } from "../models/Topic";
-
-const topics = [
-  {
-    id: "guitar",
-    name: "Guitar",
-    category: "Music",
-    enabled: true,
-  },
-  {
-    id: "music-theory",
-    name: "Music Theory",
-    category: "Music",
-    enabled: true,
-  },
-//   {
-//     id: "music-production",
-//     name: "Music Production",
-//     category: "Music",
-//     enabled: false,
-//   },
-//   {
-//     id: "mathematics",
-//     name: "Mathematics",
-//     category: "Education",
-//     enabled: true,
-//   },
-  {
-    id: "science",
-    name: "Science",
-    category: "Education",
-    enabled: true,
-  },
-  {
-    id: "programming",
-    name: "Programming",
-    category: "Education",
-    enabled: true,
-  },
-  {
-    id: "software-engineering",
-    name: "Software Engineering",
-    category: "Technology",
-    enabled: true,
-  },
-//   {
-//     id: "system-design",
-//     name: "System Design",
-//     category: "Technology",
-//     enabled: false,
-//   },
-];
+import { topics } from "../config/constants";
 
 async function seedTopics() {
   try {

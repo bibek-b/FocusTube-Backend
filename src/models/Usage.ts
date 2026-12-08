@@ -1,11 +1,8 @@
 
 import { Schema, model, models } from "mongoose";
+import { IUsage } from "../types/types";
 
-export interface IUsage {
-  topicId: string;
-  date: string;
-  used: number;
-}
+
 
 const usageSchema = new Schema<IUsage>(
   {

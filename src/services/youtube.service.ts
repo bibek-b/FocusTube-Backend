@@ -165,8 +165,10 @@ function getTopicKeywords(topic: ITopic): string[] {
     ...(topicKeywords[topic.id] || []),
   ];
 }
-
-function isQueryRelevant(topic: ITopic, query: string): boolean {
+export function isTopicQueryAllowed(
+  topic: ITopic,
+  query: string
+): boolean {
   // Explicit rule requested for the Flutter frontend test.
   // Any query containing "movie" is rejected.
   if (/\bmovies?\b/i.test(query)) {

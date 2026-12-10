@@ -1,5 +1,5 @@
 
-import { Schema, model, models } from "mongoose";
+import { Schema, model, models, Model } from "mongoose";
 import { ITopic } from "../types/types";
 
 
@@ -42,5 +42,6 @@ const topicSchema = new Schema<ITopic>(
   }
 );
 
-export const TopicModel =
-  models.Topic || model<ITopic>("Topic", topicSchema);
+export const TopicModel: Model<ITopic> =
+  (models.Topic as Model<ITopic>) ||
+  model<ITopic>("Topic", topicSchema);

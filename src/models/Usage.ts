@@ -1,5 +1,5 @@
 
-import { Schema, model, models } from "mongoose";
+import { Schema, model, models, Model } from "mongoose";
 import { IUsage } from "../types/types";
 
 
@@ -37,5 +37,6 @@ usageSchema.index(
   { unique: true }
 );
 
-export const UsageModel =
-  models.Usage || model<IUsage>("Usage", usageSchema);
+export const UsageModel: Model<IUsage> =
+  (models.Usage as Model<IUsage>) ||
+  model<IUsage>("Usage", usageSchema);
